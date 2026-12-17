@@ -55,6 +55,10 @@ export type Resource = {
   objects?: string[];
 };
 
+/** Standard `docs` keys recognized by tools (custom keys are still allowed). */
+export const DOC_KEYS = ["architecture", "design", "adr", "rules", "runbook"] as const;
+export type DocKey = (typeof DOC_KEYS)[number];
+
 /** What the repo deploys, by kind. Only kinds the file names are present. */
 export type Runs = Partial<Record<Kind, Resource[]>>;
 
@@ -72,6 +76,8 @@ export type Peak = {
   description?: string;
   url?: string;
   tier: Tier;
+  /** Optional lowercase domain slug grouping related apps and services (e.g. publishing, platform). */
+  domain?: string;
   /** Who answers for the repo: `@user` or `@org/team`. */
   owner?: string;
   /** Where its `runs` entries run unless they say otherwise (a word, e.g. cloudflare). */
@@ -99,7 +105,7 @@ export type Peak = {
  */
 export type Parsed = { peak: Peak; warnings: string[] } | { problems: string[]; warnings: string[] };
 
-const KEYS = new Set(["$schema", "version", "name", "description", "url", "tier", "owner", "provider", "components", "docs", "health", "runs", "uses", "environments"]);
+const KEYS = new Set(["$schema", "version", "name", "description", "url", "tier", "domain", "owner", "provider", "components", "docs", "health", "runs", "uses", "environments"]);
 
 const OWNER = /^@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\/[A-Za-z0-9._-]+)?$/;
 const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
@@ -141,6 +147,7 @@ export function parsePeak(raw: unknown): Parsed {
   if (url && !webUrl(url)) problems.push("url must be an http(s) URL.");
   if (raw.tier !== undefined && typeof raw.tier !== "string") problems.push("tier must be a word, e.g. active, maintained or scratch.");
   const tier = str(raw.tier) || "active";
+  const domain = word(raw.domain, "domain", problems, "publishing");
   const repoOwner = owner(raw.owner, "owner", problems);
   const provider = word(raw.provider, "provider", problems);
 
@@ -225,6 +232,7 @@ export function parsePeak(raw: unknown): Parsed {
       ...(description ? { description } : {}),
       ...(url ? { url } : {}),
       tier,
+      ...(domain ? { domain } : {}),
       ...(repoOwner ? { owner: repoOwner } : {}),
       ...(provider ? { provider } : {}),
       components,
@@ -264,10 +272,10 @@ function owner(v: unknown, at: string, problems: string[]): string | undefined {
   return s || undefined;
 }
 
-function word(v: unknown, at: string, problems: string[]): string | undefined {
+function word(v: unknown, at: string, problems: string[], example = "cloudflare"): string | undefined {
   if (v === undefined || v === null) return undefined;
   const s = str(v);
-  if (!WORD.test(s)) problems.push(`${at} must be a lowercase word, e.g. cloudflare.`);
+  if (!WORD.test(s)) problems.push(`${at} must be a lowercase word, e.g. ${example}.`);
   return s || undefined;
 }
 

@@ -34,6 +34,27 @@ test("docs and rules that don't exist are problems", () => {
   assert.match(r.lines.join("\n"), /rules file web\/RULES\.md doesn't exist/);
 });
 
+test("standard docs keys pass when present and fail when missing", () => {
+  const okRepo = repo({
+    "peak.yaml": "name: x\ndomain: publishing\ndocs:\n  architecture: ARCHITECTURE.md\n  design: docs/DESIGN.md\n  adr: docs/ADR.md\n  rules: AGENTS.md\n  runbook: RUNBOOK.md\n",
+    "ARCHITECTURE.md": "# Arch\n",
+    "docs/DESIGN.md": "# Design\n",
+    "docs/ADR.md": "# ADR\n",
+    "AGENTS.md": "# Rules\n",
+    "RUNBOOK.md": "# Runbook\n",
+  });
+  const ok = check(okRepo);
+  assert.ok(ok.ok, ok.lines.join("\n"));
+
+  const missingRepo = repo({
+    "peak.yaml": "name: x\ndocs:\n  architecture: ARCHITECTURE.md\n  runbook: RUNBOOK.md\n",
+    "ARCHITECTURE.md": "# Arch\n",
+  });
+  const bad = check(missingRepo);
+  assert.equal(bad.ok, false);
+  assert.match(bad.lines.join("\n"), /docs\.runbook: RUNBOOK\.md doesn't exist/);
+});
+
 test("broken YAML and format problems fail", () => {
   assert.match(check(repo({ "peak.yaml": "name: [x" })).lines[0]!, /not valid YAML/);
   const r = check(repo({ "peak.yaml": "tier: active\n" }));

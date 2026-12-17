@@ -13,7 +13,7 @@ test("the schema's $id is the URL the parser and examples point at", () => {
 });
 
 test("the schema names the same keys the parser reads", () => {
-  assert.deepEqual(Object.keys(schema.properties).sort(), ["$schema", "components", "description", "docs", "environments", "health", "name", "owner", "provider", "runs", "tier", "url", "uses", "version"]);
+  assert.deepEqual(Object.keys(schema.properties).sort(), ["$schema", "components", "description", "docs", "domain", "environments", "health", "name", "owner", "provider", "runs", "tier", "url", "uses", "version"]);
   assert.deepEqual(Object.keys(schema.properties.components.items.properties).sort(), ["name", "owner", "owns", "rules"]);
   assert.deepEqual(Object.keys(schema.properties.health.properties).sort(), ["links", "workers"]);
   assert.deepEqual(Object.keys(schema.definitions.runs.properties), [...KINDS]);

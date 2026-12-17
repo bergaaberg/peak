@@ -34,10 +34,11 @@ For editor completion and checks, start the file with:
 | `description` | no | text | One sentence on what it is. |
 | `url` | no | http(s) URL | Where it runs or is published. |
 | `tier` | no | word | How much care the repo gets. Default `active`. See [Tiers](#tiers). |
+| `domain` | no | word | Optional lowercase slug grouping related apps and services (`publishing`, `platform`, `operations`). |
 | `owner` | no | handle | Who answers for the repo: a forge handle, `@user` or `@org/team`. |
 | `provider` | no | word | Where the `runs` entries run unless an entry says otherwise, e.g. `cloudflare`. Tools may assume one when it's left out. |
 | `components` | no | list | The parts of the repo. Each has `name` (required), `owns` (required: a non-empty list of paths or globs relative to the root), `rules` (optional: a repo-relative file with that part's rules) and `owner` (optional: as above, when not the repo's). |
-| `docs` | no | mapping | What to read first, as `label: path` (e.g. `architecture: ARCHITECTURE.md`). Labels are free text. |
+| `docs` | no | mapping | What to read first, as `label: path`. See [Docs conventions](#docs-conventions). |
 | `runs` | no | mapping | What the repo deploys, in production. See [What it runs](#what-it-runs). |
 | `uses` | no | list | What it depends on: other repos' peaks and outside services. See [What it uses](#what-it-uses). |
 | `environments` | no | mapping | Environments other than production, with only what differs. See [Environments](#environments). |
@@ -130,6 +131,20 @@ The parser's `runsIn(peak, env)` gives what one environment runs, with this appl
 Other words (`deprecated`, `platform`, …) are allowed and kept as written. Tools that don't know
 a word treat it like `active`.
 
+### Docs conventions
+
+`docs` keys are free-form, so any repo-specific label works, and the five standard keys below let
+catalogs and agents find key files consistently (`peak check` verifies every declared path exists on
+disk):
+
+| Key | What it points to |
+| --- | --- |
+| `architecture` | System architecture overview (`ARCHITECTURE.md`, `docs/ARCHITECTURE.md`) |
+| `design` | Design system, UI tokens, or UX guidelines (`DESIGN.md`, `docs/DESIGN.md`) |
+| `adr` | Architecture decision records directory or index (`docs/adr/`, `docs/ADR.md`) |
+| `rules` | Agent/coding rules (`AGENTS.md`, `CLAUDE.md`) |
+| `runbook` | Operations, incident response, and deploy runbook (`RUNBOOK.md`, `docs/RUNBOOK.md`) |
+
 ## Problems and warnings
 
 A file that breaks a rule above has **problems**, and a tool should not use it (Dovre lists it on
@@ -210,7 +225,8 @@ More in [examples/](examples/).
 
 Version 1 is the first published version, the same shape as Dovre's `range.yaml` plus `version`.
 
-Still version 1, every new field optional: `owner`, `provider`, `runs`, `uses`,
-`environments`, and a component's `owner`. `health.workers` keeps its meaning and is read as
+Still version 1, every new field optional: `domain`, `owner`, `provider`, `runs`, `uses`,
+`environments`, and a component's `owner`, plus standard `docs` conventions (`architecture`,
+`design`, `adr`, `rules`, `runbook`). `health.workers` keeps its meaning and is read as
 production workers alongside `runs.workers`. Older parsers warn on the new keys and use the rest.
 A change that would make an existing valid file mean something else gets a new version number.

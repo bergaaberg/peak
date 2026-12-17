@@ -18,7 +18,9 @@ export const LEGACY_FILES = ["range.yaml", "range.yml"];
 export const TIERS = ["active", "maintained", "scratch"];
 /** The kinds of deployed things `runs` can name, in the order the spec lists them. */
 export const KINDS = ["workers", "databases", "stores", "buckets", "queues"];
-const KEYS = new Set(["$schema", "version", "name", "description", "url", "tier", "owner", "provider", "components", "docs", "health", "runs", "uses", "environments"]);
+/** Standard `docs` keys recognized by tools (custom keys are still allowed). */
+export const DOC_KEYS = ["architecture", "design", "adr", "rules", "runbook"];
+const KEYS = new Set(["$schema", "version", "name", "description", "url", "tier", "domain", "owner", "provider", "components", "docs", "health", "runs", "uses", "environments"]);
 const OWNER = /^@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\/[A-Za-z0-9._-]+)?$/;
 const REPO = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 const WORD = /^[a-z][a-z0-9-]*$/;
@@ -61,6 +63,7 @@ export function parsePeak(raw) {
     if (raw.tier !== undefined && typeof raw.tier !== "string")
         problems.push("tier must be a word, e.g. active, maintained or scratch.");
     const tier = str(raw.tier) || "active";
+    const domain = word(raw.domain, "domain", problems, "publishing");
     const repoOwner = owner(raw.owner, "owner", problems);
     const provider = word(raw.provider, "provider", problems);
     const components = [];
@@ -163,6 +166,7 @@ export function parsePeak(raw) {
             ...(description ? { description } : {}),
             ...(url ? { url } : {}),
             tier,
+            ...(domain ? { domain } : {}),
             ...(repoOwner ? { owner: repoOwner } : {}),
             ...(provider ? { provider } : {}),
             components,
@@ -203,12 +207,12 @@ function owner(v, at, problems) {
         problems.push(`${at} must be a forge handle: @user or @org/team.`);
     return s || undefined;
 }
-function word(v, at, problems) {
+function word(v, at, problems, example = "cloudflare") {
     if (v === undefined || v === null)
         return undefined;
     const s = str(v);
     if (!WORD.test(s))
-        problems.push(`${at} must be a lowercase word, e.g. cloudflare.`);
+        problems.push(`${at} must be a lowercase word, e.g. ${example}.`);
     return s || undefined;
 }
 function parseRuns(v, at, named, problems, warnings) {

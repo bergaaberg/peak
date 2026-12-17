@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
-import { parsePeak, runsIn, SPEC_VERSION, type Parsed } from "../src/index.ts";
+import { DOC_KEYS, parsePeak, runsIn, SPEC_VERSION, type Parsed } from "../src/index.ts";
 
 const ok = (r: Parsed) => {
   assert.ok("peak" in r, "problems" in r ? r.problems.join("; ") : "");
@@ -120,6 +120,11 @@ test("runsIn: health.workers count as production workers, after runs.workers, wi
 test("problems in the catalog fields", () => {
   const p = (v: object) => bad(parsePeak({ name: "x", ...v })).join("; ");
   assert.match(p({ owner: "bergaaberg" }), /owner must be a forge handle/);
+  assert.match(p({ domain: "Publishing Ops" }), /domain must be a lowercase word/);
+  assert.match(p({ domain: 42 }), /domain must be a lowercase word/);
+  assert.equal(ok(parsePeak({ name: "x", domain: "  publishing  " })).domain, "publishing");
+  assert.equal("domain" in ok(parsePeak({ name: "x" })), false);
+  assert.deepEqual([...DOC_KEYS], ["architecture", "design", "adr", "rules", "runbook"]);
   assert.match(p({ components: [{ name: "w", owns: ["a"], owner: "team" }] }), /components\[0\]: owner must be a forge handle/);
   assert.match(p({ provider: "Cloud Flare" }), /provider must be a lowercase word/);
   assert.match(p({ runs: ["a"] }), /runs must be a mapping/);
