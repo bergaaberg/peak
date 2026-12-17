@@ -44,6 +44,9 @@ export type Resource = {
     /** Workers only: the Durable Object classes it holds (they live inside the worker). */
     objects?: string[];
 };
+/** Standard `docs` keys recognized by tools (custom keys are still allowed). */
+export declare const DOC_KEYS: readonly ["architecture", "design", "adr", "rules", "runbook"];
+export type DocKey = (typeof DOC_KEYS)[number];
 /** What the repo deploys, by kind. Only kinds the file names are present. */
 export type Runs = Partial<Record<Kind, Resource[]>>;
 /** Something the repo depends on: another repo's peak, or an outside service. */
@@ -66,6 +69,8 @@ export type Peak = {
     description?: string;
     url?: string;
     tier: Tier;
+    /** Optional lowercase domain slug grouping related apps and services (e.g. publishing, platform). */
+    domain?: string;
     /** Who answers for the repo: `@user` or `@org/team`. */
     owner?: string;
     /** Where its `runs` entries run unless they say otherwise (a word, e.g. cloudflare). */

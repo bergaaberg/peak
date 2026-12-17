@@ -48,6 +48,11 @@
         }
       ]
     },
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Optional lowercase domain slug grouping related apps and services (e.g. publishing, platform, operations)."
+    },
     "owner": {
       "description": "Who answers for it: a forge handle, @user or @org/team.",
       "type": "string",
@@ -95,7 +100,7 @@
       }
     },
     "docs": {
-      "description": "What to read first: label → repo-relative path (e.g. architecture: ARCHITECTURE.md).",
+      "description": "What to read first: label → repo-relative path. Standard keys are architecture, design, adr, rules, and runbook (custom keys are also allowed).",
       "type": "object",
       "additionalProperties": {
         "type": "string",
